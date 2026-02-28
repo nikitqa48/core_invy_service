@@ -1,0 +1,76 @@
+[build-system]
+build-backend = "poetry.core.masonry.api"
+requires = ["poetry-core>=1.0.0"]
+
+[tool.black]
+extend-exclude = "/migrations/"
+line-length = 100
+target-version = ['py310']
+
+[tool.flake8]
+max-line-length = 100
+
+[tool.isort]
+line_length = 100
+profile = "black"
+py_version = 310
+skip_glob = ["**/migration_tool/*", "**/migrations/*"]
+
+[tool.poetry]
+authors = []
+description = ""
+name = "stock_service"
+version = "0.1.0"
+package-mode = false
+
+[tool.poetry.dependencies]
+JSON-log-formatter = "0.3.1"
+alembic = "1.10.2"
+asyncpg = "0.29.0"
+sqlalchemy = "2.0.32"
+dishka = "^1.2.0"
+fastapi = "0.104.1"
+aiohttp = "^3.10.5"
+pydantic = {extras = ["dotenv", "email"], version = "1.10.7"}
+python = "3.12.3"
+python-dateutil = "2.8.2"
+python-json-logger = "2.0.7"
+uvicorn = {extras = ["standart"], version = "0.21.1"}
+asynclog = "^0.1.7"
+
+opentelemetry-api = "*"
+opentelemetry-sdk = "*"
+opentelemetry-instrumentation-fastapi = "*"
+opentelemetry-instrumentation-aiohttp-client = "*"
+opentelemetry-instrumentation-httpx = "*"
+opentelemetry-instrumentation-sqlalchemy = "*"
+opentelemetry-instrumentation-logging = "*"
+opentelemetry-exporter-otlp-proto-grpc = "*"
+opentelemetry-semantic-conventions = "*"
+PyJWT = "*"
+observability = { git = "git@github.com:nikitqa48/observability.git", branch = "master" }
+
+
+
+[tool.poetry.group.dev.dependencies]
+black = "23.3.0"
+flake8 = "^6.1.0"
+isort = "5.12.0"
+mypy = "^1.7.1"
+pre-commit = "^3.5.0"
+pylama = {extras = ["pycodestyle", "pyflakes", "pylint", "toml"], version = "8.4.1"}
+toml-sort = "^0.23.1"
+autoflake = "^2.3.1"
+
+
+
+[tool.pylama]
+format = "pylint"
+ignore = "C0114,C0115,C0116,C0103,C0121,C0411,R0903,W0107,W1203,W0511,E0611,E0213,E0401"
+linters = "pylint,pycodestyle,pyflakes"
+max_line_length = 119
+skip = "**/migrations/*"
+
+[[tool.pylama.files]]
+ignore = "W0611"
+path = "**/__init__.py"
