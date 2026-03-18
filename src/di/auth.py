@@ -1,9 +1,8 @@
 from uuid import UUID
 
 import jwt
-from dishka import Provider, Scope, provide
-from starlette.requests import Request
-
+from dishka import Provider, Scope, provide, from_context
+from fastapi import Request
 from application.exceptions import TokenExpiredException, TokenInvalidException
 from di.config import Config
 from domain.entities.permissions import Permissions
@@ -12,6 +11,7 @@ from domain.entities.token import TokenPayload
 
 class AuthProvider(Provider):
     scope = Scope.REQUEST
+    request = from_context(provides=Request)
 
     @provide(provides=TokenPayload)
     def provide_token(self, request: Request, config: Config) -> TokenPayload:
@@ -36,6 +36,8 @@ class AuthProvider(Provider):
                 store_id=UUID(payload["store_id"]),
                 is_owner=payload.get("is_owner", False),
                 permissions=Permissions(**permissions_data),
+                first_name=payload.get("first_name", ""),
+                last_name=payload.get("last_name", ""),
                 iat=payload["iat"],
                 exp=payload["exp"],
                 jti=payload.get("jti", ""),

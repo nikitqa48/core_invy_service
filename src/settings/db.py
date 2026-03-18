@@ -9,7 +9,7 @@ class DBSettings(Settings):
     POSTGRES_PASSWORD: str
     POSTGRES_HOST: str
     POSTGRES_DB_NAME: str
-    POSTGRES_PORT: int = 5432
+    POSTGRES_PORT: str = 5432
 
     def get_pg_url(self, async_mode: bool = True):
         return PostgresDsn.build(

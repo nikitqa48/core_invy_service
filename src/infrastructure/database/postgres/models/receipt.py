@@ -49,6 +49,11 @@ class Receipt(BaseModel):
         nullable=False,
         comment="Идентификатор сотрудника",
     )
+    employee_name = Column(
+        String(255),
+        nullable=True,
+        comment="ФИО сотрудника",
+    )
     status = Column(
         String,
         nullable=True,
@@ -64,5 +69,3 @@ class Receipt(BaseModel):
         nullable=True,
         comment="Общая сумма",
     )
-    updated_at = None
-    is_active = None

@@ -4,7 +4,8 @@ import enum
 class PaymentMethod(str, enum.Enum):
     CASH = "CASH"
     CARD = "CARD"
-    KASPI_QR = "KASPI_QR"
+    BANK = "BANK"
+    QR = "KASPI_QR"
     MIXED = "MIXED"
 
 

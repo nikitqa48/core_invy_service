@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Column, text
+from sqlalchemy import Column, text, DateTime, Boolean, func
 from sqlalchemy.dialects.postgresql import UUID
 
 from infrastructure.database.postgres.repositories.declarative import Base
@@ -38,7 +38,6 @@ class BaseModel(Base):
         nullable=False,
         comment="Логическое удаление объекта",
         default=True,
-        server_default=expression.true(),
     )
 
     def dict(self) -> dict:

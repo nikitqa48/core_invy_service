@@ -15,5 +15,5 @@ class ProductEntity:
     sale_type: SaleType | None
     image_url: str | None
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None

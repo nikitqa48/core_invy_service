@@ -38,5 +38,3 @@ class StockBalance(BaseModel):
         server_default=text("0"),
         comment="Количество",
     )
-    created_at = None
-    is_active = None

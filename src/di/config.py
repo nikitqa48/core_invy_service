@@ -12,6 +12,7 @@ from settings.logger import LoggingSettings
 from settings.requests import HTTPRequestsSettings
 
 
+from settings.minio import MinIOSettings
 from settings.monitoring import OTLPSettings
 
 
@@ -26,6 +27,7 @@ class Config:
         self.logging = LoggingSettings()
         self.monitoring = OTLPSettings()
         self.auth = AuthSettings()
+        self.minio = MinIOSettings()
 
 
 class ConfigProvider(Provider):

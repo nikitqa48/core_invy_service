@@ -15,18 +15,18 @@ from opentelemetry.instrumentation.aiohttp_client import AioHttpClientInstrument
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
-from observability.logger.config import LoggingConfig, SensitivityConfig, ApplicationConfig
-from observability.logger.configure import configure_logging
-from observability.logger.integrations.fastapi_framework.middleware import LoggingMiddleware
-from observability.trace.integrations.fastapi import TraceParentMiddleware
-from observability.trace.trace import TracerFactory
 
+from di.interactor import InteractorProvider
+from infrastructure.logging.config import configure_logging
+from infrastructure.logging.middleware import LoggingMiddleware, TraceParentMiddleware
+from infrastructure.logging.tracing import configure_tracing
 from presentation.http.exception_handlers import not_found_exception_handler, pydantic_validation_error_handler, duplicate_exception_handler, reference_non_existent_object_exception_handler, token_exception_handler
 from presentation.http.middleware.exceptions import HandleExceptionsMiddleware
 from di.auth import AuthProvider
 from di.config import Config, ConfigProvider
 from di.db import DBProvider
 from di.repository import RepositoryProvider
+from di.storage import StorageProvider
 from di.uow import UoWProvider
 from application.exceptions import ObjectNotFoundException, DuplicateException, ReferenceNonExistentObjectException, TokenException
 from presentation.http.routers.healthcheck import healthcheck_router
@@ -34,43 +34,32 @@ from presentation.http.routers.v1.router import api_router as api_v1_router
 
 config = Config()
 
-app_config = ApplicationConfig(
-    name="stock_service",
-    version=config.app.APP_VERSION,
-)
 configure_logging(
-    cfg=LoggingConfig(
-        format=config.logging.LOG_FORMAT,
-        level=config.logging.LOG_LEVEL,
-        application=app_config,
-        sensitivity=SensitivityConfig(
-            keys=config.logging.LOG_SENSITIVE_KEYWORDS,
-            replacement="***",
-        ),
-    ),
+    level=config.logging.LOG_LEVEL,
+    log_format=config.logging.LOG_FORMAT,
+    sensitive_keys=config.logging.LOG_SENSITIVE_KEYWORDS,
+    sensitive_replacement="***",
+    service_name="stock_service",
+    service_version=config.app.APP_VERSION,
 )
 
+tracer_provider = None
 if config.monitoring.IS_ENABLED:
-    tracer_factory = TracerFactory(
-        service_name=app_config.name,
-        service_version=app_config.version,
+    tracer_provider = configure_tracing(
+        service_name="stock_service",
+        service_version=config.app.APP_VERSION,
         deployment_environment=config.app.ENV,
-    )
-
-    provider = tracer_factory.configure_grpc(
         endpoint=f"http://{config.monitoring.HOST}:{config.monitoring.GRPC_PORT}",
         headers=config.monitoring.headers,
         insecure=not config.monitoring.SECURE,
     )
 
-    tracer = provider.get_tracer(app_config.name, app_config.version)
-
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     yield
-    if config.monitoring.IS_ENABLED:
-        provider.shutdown()
+    if tracer_provider is not None:
+        tracer_provider.shutdown()
 
 
 logger = logging.getLogger(__name__)
@@ -90,6 +79,8 @@ def create_di_container() -> AsyncContainer:
         AuthProvider(),
         UoWProvider(),
         RepositoryProvider(),
+        StorageProvider(),
+        InteractorProvider()
     )
 
 
@@ -110,12 +101,13 @@ def setup_exceptions_handling(app) -> None:
 
 
 def setup_logging(config, app):
-    app.middleware("http")(LoggingMiddleware(
+    app.add_middleware(
+        LoggingMiddleware,
         logging_request=config.logging.LOG_REQUEST,
         logging_response=config.logging.LOG_RESPONSE,
         logging_headers=config.logging.LOG_HEADERS,
-    ))
-    app.middleware("http")(TraceParentMiddleware())
+    )
+    app.add_middleware(TraceParentMiddleware)
     LoggingInstrumentor().instrument(set_logging_format=True)
     AioHttpClientInstrumentor().instrument()
     FastAPIInstrumentor().instrument_app(app)

@@ -43,5 +43,3 @@ class SaleReturn(BaseModel):
         nullable=False,
         comment="Общая сумма возврата",
     )
-    updated_at = None
-    is_active = None

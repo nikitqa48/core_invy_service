@@ -44,6 +44,3 @@ class ReturnProduct(BaseModel):
         nullable=False,
         comment="Общая стоимость",
     )
-    created_at = None
-    updated_at = None
-    is_active = None

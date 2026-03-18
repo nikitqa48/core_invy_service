@@ -1,11 +1,12 @@
+from dataclasses import asdict
 from typing import Generic, TypeVar
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from application.common_query import PaginatingFields
-from application.interface.repository import BaseRepository
+from application.interface.repository import IBaseRepository
 from infrastructure.database.postgres.converters.base import BaseConverter
 from infrastructure.database.postgres.models.base import BaseModel
 
@@ -13,7 +14,7 @@ M = TypeVar("M", bound=BaseModel)
 D = TypeVar("D")
 
 
-class SQLAlchemyBaseRepository(BaseRepository[D], Generic[M, D]):
+class BaseRepository(IBaseRepository[D], Generic[M, D]):
 
     model: type[M]
 
@@ -39,10 +40,22 @@ class SQLAlchemyBaseRepository(BaseRepository[D], Generic[M, D]):
         self.session.add(model)
         return self.converter.to_domain(model)
 
-    async def update(self, obj: D) -> D:
-        model = self.converter.to_model(obj)
-        merged = await self.session.merge(model)
-        return self.converter.to_domain(merged)
+    async def update(self, obj_id: UUID, query) -> D:
+        values = {k: v for k, v in asdict(query).items() if v is not None}
+        statement = (
+            update(self.model)
+            .where(self.model.id == obj_id)
+            .values(**values)
+            .returning(self.model)
+        )
+        result = await self.session.execute(statement)
+        updated = result.scalars().one()
+        return self.converter.to_domain(updated)
+
+    async def get_by_org_id(self, org_id: UUID) -> list[D]:
+        statement = select(self.model).where(self.model.org_id == org_id)
+        result = await self.session.execute(statement)
+        return [self.converter.to_domain(row) for row in result.scalars().all()]
 
     async def delete(self, obj_id: UUID) -> None:
         obj = await self.session.get(self.model, obj_id)

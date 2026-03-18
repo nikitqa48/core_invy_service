@@ -43,5 +43,3 @@ class StockMovement(BaseModel):
         nullable=False,
         comment="Идентификатор связанного документа",
     )
-    updated_at = None
-    is_active = None

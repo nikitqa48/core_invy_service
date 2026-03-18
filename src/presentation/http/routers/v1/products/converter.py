@@ -1,16 +1,16 @@
 from application.common_query import PaginatingFields
-from application.interactors.products.get_products_list.dto import GetProductsListCommand
-from domain.entities.product import ProductEntity
+from application.interactors.products.get_products_list.dto import GetProductsListCommand, ProductListResultDTO
 from presentation.http.converters.base import BasePresentationConverter
 from presentation.http.routers.v1.products.schemas import (
     GetProductsListRequest,
     GetProductsListResponse,
     ProductResponse,
+    CountsResponse,
 )
 
 
 class GetProductsListConverter(
-    BasePresentationConverter[GetProductsListRequest, GetProductsListCommand, list[ProductEntity]],
+    BasePresentationConverter[GetProductsListRequest, GetProductsListCommand, ProductListResultDTO],
 ):
 
     def to_command(self, dto: GetProductsListRequest) -> GetProductsListCommand:
@@ -22,21 +22,26 @@ class GetProductsListConverter(
             search=dto.search,
         )
 
-    def to_response(self, result: list[ProductEntity]) -> GetProductsListResponse:
+    def to_response(self, result: ProductListResultDTO) -> GetProductsListResponse:
         return GetProductsListResponse(
-            products=[
+            items=[
                 ProductResponse(
-                    id=entity.id,
-                    org_id=entity.org_id,
-                    name=entity.name,
-                    sku=entity.sku,
-                    barcode=entity.barcode,
-                    sale_type=entity.sale_type,
-                    image_url=entity.image_url,
-                    is_active=entity.is_active,
-                    created_at=entity.created_at,
-                    updated_at=entity.updated_at,
+                    id=item.id,
+                    name=item.name,
+                    sku=item.sku,
+                    barcode=item.barcode,
+                    sell_price=item.sell_price,
+                    sale_type=item.sale_type,
+                    image_url=item.image_url,
+                    min_stock_threshold=item.min_stock_threshold,
+                    stock_quantity=item.stock_quantity,
                 )
-                for entity in result
-            ]
+                for item in result.items
+            ],
+            total=result.total,
+            counts=CountsResponse(
+                all=result.counts.all,
+                low=result.counts.low,
+                out=result.counts.out,
+            ),
         )

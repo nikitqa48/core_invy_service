@@ -10,6 +10,8 @@ class TokenPayload:
     store_id: UUID
     is_owner: bool
     permissions: Permissions
+    first_name: str
+    last_name: str
     iat: int
     exp: int
     jti: str

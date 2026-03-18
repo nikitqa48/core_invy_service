@@ -48,7 +48,10 @@ opentelemetry-instrumentation-logging = "*"
 opentelemetry-exporter-otlp-proto-grpc = "*"
 opentelemetry-semantic-conventions = "*"
 PyJWT = "*"
-observability = { git = "git@github.com:nikitqa48/observability.git", branch = "master" }
+structlog = "*"
+greenlet = "^3.3.2"
+minio = "^7.2.20"
+pillow = "^12.1.1"
 
 
 

@@ -22,6 +22,11 @@ class Sale(BaseModel):
         nullable=False,
         comment="Идентификатор сотрудника",
     )
+    employee_name = Column(
+        String(255),
+        nullable=True,
+        comment="ФИО сотрудника",
+    )
     payment_method = Column(
         String,
         nullable=True,

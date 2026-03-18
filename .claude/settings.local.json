@@ -1,7 +1,15 @@
 {
   "permissions": {
     "allow": [
-      "Bash(poetry lock:*)"
+      "Bash(poetry remove:*)",
+      "Bash(poetry add:*)",
+      "Bash(poetry show dishka)",
+      "Bash(python scripts/seed_test_data.py)",
+      "Bash(pip install psycopg2-binary)",
+      "Bash(docker compose exec -T postgres psql -U postgres -d stock_service -c \"SELECT DISTINCT p.id, p.name, sp.store_id, sb.stock_id FROM product p LEFT JOIN store_product sp ON p.id = sp.product_id LEFT JOIN stock_balance sb ON p.id = sb.product_id LIMIT 10;\")",
+      "Bash(docker compose -f /Users/nikitqa/Desktop/project/Python/invy/stock_service/docker-compose.yaml exec -T db psql -U postgres -d \"invy-core-service\" -c \"SELECT p.id, p.name, p.org_id FROM product p LIMIT 5;\")",
+      "Bash(python3 -c \":*)",
+      "Bash(poetry run python3 -c \":*)"
     ]
   }
 }

@@ -7,7 +7,7 @@ from application.common_query import PaginatingFields
 T = TypeVar("T")
 
 
-class BaseRepository(ABC, Generic[T]):
+class IBaseRepository(ABC, Generic[T]):
 
     @abstractmethod
     async def get_by_id(self, obj_id: UUID) -> T | None:
@@ -22,7 +22,11 @@ class BaseRepository(ABC, Generic[T]):
         ...
 
     @abstractmethod
-    async def update(self, obj: T) -> T:
+    async def update(self, obj_id: UUID, query) -> T:
+        ...
+
+    @abstractmethod
+    async def get_by_org_id(self, org_id: UUID) -> list[T]:
         ...
 
     @abstractmethod

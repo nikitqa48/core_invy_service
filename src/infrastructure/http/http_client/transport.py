@@ -4,12 +4,12 @@ from typing import Any
 
 import aiohttp
 from aiohttp import FormData
-from observability.logger.integrations.aiohttp_client.trace_config import HTTPClientLogger
 
-from adapters.http_client.dto import HTTPResponse
-from adapters.http_client.encoder import CustomJsonEncoder
-from adapters.http_client.exception_handling import http_client_exception_mapper
-from adapters.http_client.http_client import IHTTPTransport
+from infrastructure.http.http_client.dto import HTTPResponse
+from infrastructure.http.http_client.encoder import CustomJsonEncoder
+from infrastructure.http.http_client.exception_handling import http_client_exception_mapper
+from infrastructure.http.http_client.http_client import IHTTPTransport
+from infrastructure.logging.http_logger import HTTPClientLogger
 
 
 class AioHttpTransport(IHTTPTransport):
